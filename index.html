@@ -42,7 +42,110 @@
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      margin-bottom: 56px;
+      margin-bottom: 32px;
+    }
+
+    /* ---------- tabs ---------- */
+
+    .tabs {
+      display: flex;
+      gap: 28px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+
+    .tab {
+      border: none;
+      border-radius: 0;
+      background: none;
+      padding: 10px 0;
+      margin-bottom: -1px;
+      font-size: 15px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab:focus-visible { outline-offset: 4px; }
+
+    /* The tab bar already draws a line above the first collection */
+    #collections .collection:first-child { border-top: none; }
+    .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+
+    /* ---------- typography ---------- */
+
+    .type-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 48px;
+      padding: 40px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    @media (max-width: 800px) {
+      .type-pair { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    .pair-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .pair-label {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pair-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pair-controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pair-controls select {
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .pair-controls select:hover { border-color: #bbb; }
+    .pair-controls .ghost { align-self: flex-start; padding-left: 0; }
+    .pair-controls .ghost:hover { border-color: transparent; }
+
+    .add-pair { padding-top: 32px; }
+    #pairs:empty + .add-pair { border-top: none; }
+
+    .type-pair h2 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 4vw, 56px);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .type-pair .sample-body {
+      margin: 0;
+      max-width: 68ch;
+      font-size: 17px;
+      line-height: 1.65;
+      color: #333;
     }
 
     h1 {
@@ -234,7 +337,7 @@
     .notice {
       font-size: 13px;
       color: #c2410c;
-      margin: -32px 0 32px;
+      margin: 24px 0 0;
     }
   </style>
 </head>
@@ -243,7 +346,7 @@
     <header>
       <div>
         <h1>TKNS</h1>
-        <p class="subtitle">My color collections. Click a swatch or edit its hex code.</p>
+        <p class="subtitle">My favorite colors and typography.</p>
       </div>
       <div class="toolbar">
         <span class="status" id="status">Saved</span>
@@ -252,15 +355,29 @@
       </div>
     </header>
 
-    <p class="notice" id="notice" hidden></p>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-colors" aria-controls="panel-colors" data-tab="colors">Colors</button>
+      <button class="tab" role="tab" id="tab-typography" aria-controls="panel-typography" data-tab="typography">Typography</button>
+    </nav>
 
-    <section id="collections"></section>
+    <div id="panel-colors" role="tabpanel" aria-labelledby="tab-colors">
+      <p class="notice" id="notice" hidden></p>
 
-    <div class="create">
-      <button id="create" class="primary">+ Create collection</button>
-      <label for="new-count">with</label>
-      <input id="new-count" type="number" min="1" max="24" value="5">
-      <span>colors</span>
+      <section id="collections"></section>
+
+      <div class="create">
+        <button id="create" class="primary">+ Create collection</button>
+        <label for="new-count">with</label>
+        <input id="new-count" type="number" min="1" max="24" value="5">
+        <span>colors</span>
+      </div>
+    </div>
+
+    <div id="panel-typography" role="tabpanel" aria-labelledby="tab-typography" hidden>
+      <section id="pairs"></section>
+      <div class="add-pair">
+        <button id="add-pair" class="primary">+ Add font pair</button>
+      </div>
     </div>
   </main>
 
@@ -269,10 +386,49 @@
     const FALLBACK = {
       collections: [
         { name: 'First Collection', colors: ['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51'] }
+      ],
+      typography: [
+        { name: 'Font Pair 01', heading: 'Georgia', body: 'System Sans' }
       ]
     };
 
-    let data = { collections: [] };
+    // Fonts offered in the Header and Body copy dropdowns.
+    // `google: true` fonts are loaded from Google Fonts the first time they are shown.
+    const FONTS = [
+      { name: 'System Sans', group: 'Sans-serif', stack: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" },
+      { name: 'Helvetica', group: 'Sans-serif', stack: "'Helvetica Neue', Helvetica, Arial, sans-serif" },
+      { name: 'Inter', group: 'Sans-serif', google: true },
+      { name: 'Roboto', group: 'Sans-serif', google: true },
+      { name: 'Open Sans', group: 'Sans-serif', google: true },
+      { name: 'Lato', group: 'Sans-serif', google: true },
+      { name: 'Montserrat', group: 'Sans-serif', google: true },
+      { name: 'Poppins', group: 'Sans-serif', google: true },
+      { name: 'Work Sans', group: 'Sans-serif', google: true },
+      { name: 'DM Sans', group: 'Sans-serif', google: true },
+      { name: 'IBM Plex Sans', group: 'Sans-serif', google: true },
+      { name: 'Space Grotesk', group: 'Sans-serif', google: true },
+      { name: 'System Serif', group: 'Serif', stack: "ui-serif, Georgia, 'Times New Roman', serif" },
+      { name: 'Georgia', group: 'Serif', stack: "Georgia, 'Times New Roman', serif" },
+      { name: 'Times New Roman', group: 'Serif', stack: "'Times New Roman', Times, serif" },
+      { name: 'Playfair Display', group: 'Serif', google: true },
+      { name: 'Merriweather', group: 'Serif', google: true },
+      { name: 'Lora', group: 'Serif', google: true },
+      { name: 'Libre Baskerville', group: 'Serif', google: true },
+      { name: 'EB Garamond', group: 'Serif', google: true },
+      { name: 'Cormorant Garamond', group: 'Serif', google: true },
+      { name: 'DM Serif Display', group: 'Serif', google: true },
+      { name: 'Fraunces', group: 'Serif', google: true },
+      { name: 'JetBrains Mono', group: 'Monospace', google: true },
+      { name: 'IBM Plex Mono', group: 'Monospace', google: true }
+    ];
+    const FONT_BY_NAME = Object.fromEntries(FONTS.map((f) => [f.name, f]));
+    const FALLBACK_STACK = { 'Sans-serif': 'sans-serif', Serif: 'serif', Monospace: 'monospace' };
+
+    const SAMPLE_HEADING = 'Color is a language of its own';
+    const SAMPLE_BODY = 'A good pairing lets the headline set the mood while the body text stays out of the way. ' +
+      'The heading brings character, and the body copy keeps longer passages easy to read on any screen.';
+
+    let data = { collections: [], typography: [] };
     let fileHandle = null; // set after the first save via the File System Access API
 
     const $ = (id) => document.getElementById(id);
@@ -312,7 +468,98 @@
 
     function render() {
       container.replaceChildren(...data.collections.map(renderCollection));
+      $('pairs').replaceChildren(...data.typography.map(renderPair));
     }
+
+    // ---------- typography ----------
+
+    const loadedFonts = new Set();
+
+    function fontStack(name) {
+      const font = FONT_BY_NAME[name] || FONT_BY_NAME['System Sans'];
+      if (font.stack) return font.stack;
+      if (!loadedFonts.has(font.name)) {
+        loadedFonts.add(font.name);
+        document.head.append(el('link', {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(font.name).replace(/%20/g, '+') + '&display=swap'
+        }));
+      }
+      return `'${font.name}', ${FALLBACK_STACK[font.group]}`;
+    }
+
+    function fontSelect(value) {
+      const select = el('select');
+      ['Sans-serif', 'Serif', 'Monospace'].forEach((group) => {
+        const optgroup = el('optgroup', { label: group });
+        FONTS.filter((f) => f.group === group)
+          .forEach((f) => optgroup.append(el('option', { value: f.name, textContent: f.name })));
+        select.append(optgroup);
+      });
+      select.value = FONT_BY_NAME[value] ? value : 'System Sans';
+      return select;
+    }
+
+    // "Font Pair 01", "Font Pair 02", ... numbered after the highest one in use, so names never repeat
+    function nextPairName() {
+      const used = data.typography
+        .map((p) => /^Font Pair (\d+)$/.exec(p.name || ''))
+        .filter(Boolean)
+        .map((m) => parseInt(m[1], 10));
+      const n = Math.max(0, ...used) + 1;
+      return 'Font Pair ' + String(n).padStart(2, '0');
+    }
+
+    function renderPair(pair, pi) {
+      const name = el('input', {
+        className: 'collection-name',
+        value: pair.name,
+        placeholder: 'Untitled font pair',
+        ariaLabel: 'Font pair name'
+      });
+      name.addEventListener('input', () => { pair.name = name.value; changed(); });
+
+      const label = el('p', { className: 'pair-label' });
+      const heading = el('h2', { textContent: SAMPLE_HEADING });
+      const body = el('p', { className: 'sample-body', textContent: SAMPLE_BODY });
+
+      function apply() {
+        label.textContent = `${pair.heading} / ${pair.body}`;
+        heading.style.fontFamily = fontStack(pair.heading);
+        body.style.fontFamily = fontStack(pair.body);
+      }
+      apply();
+
+      const headingSelect = fontSelect(pair.heading);
+      headingSelect.addEventListener('change', () => { pair.heading = headingSelect.value; apply(); changed(); });
+
+      const bodySelect = fontSelect(pair.body);
+      bodySelect.addEventListener('change', () => { pair.body = bodySelect.value; apply(); changed(); });
+
+      const del = el('button', { className: 'ghost', textContent: 'Delete pair' });
+      del.addEventListener('click', () => {
+        if (!confirm(`Delete "${pair.name || 'Untitled font pair'}"?`)) return;
+        data.typography.splice(pi, 1);
+        changed();
+        render();
+      });
+
+      return el('article', { className: 'type-pair' }, [
+        el('div', {}, [el('div', { className: 'pair-head' }, [name, label]), heading, body]),
+        el('div', { className: 'pair-controls' }, [
+          el('label', {}, ['Header', headingSelect]),
+          el('label', {}, ['Body copy', bodySelect]),
+          del
+        ])
+      ]);
+    }
+
+    $('add-pair').addEventListener('click', () => {
+      data.typography.push({ name: nextPairName(), heading: 'Playfair Display', body: 'Inter' });
+      changed();
+      render();
+      $('pairs').lastElementChild.querySelector('.collection-name').select();
+    });
 
     function renderCollection(collection, ci) {
       const name = el('input', {
@@ -403,7 +650,18 @@
     async function loadFromFile() {
       const res = await fetch('palettes.json', { cache: 'no-store' });
       if (!res.ok) throw new Error(res.statusText);
-      return res.json();
+      return normalize(await res.json());
+    }
+
+    // Older files and drafts were saved before typography existed
+    function normalize(d) {
+      if (!Array.isArray(d.collections)) d.collections = [];
+      if (!Array.isArray(d.typography)) d.typography = structuredClone(FALLBACK.typography);
+      // Pairs saved before names existed get "Font Pair 01", "Font Pair 02", ...
+      d.typography.forEach((p, i) => {
+        if (typeof p.name !== 'string') p.name = 'Font Pair ' + String(i + 1).padStart(2, '0');
+      });
+      return d;
     }
 
     function showNotice(text) {
@@ -415,14 +673,14 @@
     async function init() {
       const draft = localStorage.getItem(DRAFT_KEY);
       if (draft) {
-        data = JSON.parse(draft);
+        data = normalize(JSON.parse(draft));
         setDirty(true);
       } else {
         try {
           data = await loadFromFile();
         } catch {
           data = structuredClone(FALLBACK);
-          showNotice('Could not read palettes.json. Open this page through a local server (see README) to load your saved collections.');
+          showNotice('Could not read palettes.json. Open this page through a local server (see README) to load your saved collections and font pairs.');
         }
       }
       render();
@@ -480,6 +738,36 @@
       render();
       container.lastElementChild.querySelector('.collection-name').select();
     });
+
+    // ---------- tabs ----------
+
+    const TABS = ['colors', 'typography'];
+
+    function showTab(name) {
+      if (!TABS.includes(name)) name = 'colors';
+      document.body.dataset.tab = name;
+      TABS.forEach((t) => {
+        const selected = t === name;
+        $('tab-' + t).setAttribute('aria-selected', selected);
+        $('tab-' + t).tabIndex = selected ? 0 : -1;
+        $('panel-' + t).hidden = !selected;
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach((tab) => {
+      // The URL hash remembers the open tab, so a refresh or shared link opens it again
+      tab.addEventListener('click', () => { location.hash = tab.dataset.tab; });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const i = TABS.indexOf(tab.dataset.tab) + (e.key === 'ArrowRight' ? 1 : -1);
+        const next = TABS[(i + TABS.length) % TABS.length];
+        location.hash = next;
+        $('tab-' + next).focus();
+      });
+    });
+
+    window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+    showTab(location.hash.slice(1));
 
     $('save').addEventListener('click', save);
     $('revert').addEventListener('click', revert);
