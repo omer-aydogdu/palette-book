@@ -1,13 +1,13 @@
 # Palette Book
 
-A minimal, single-page site for collecting colour palettes. Each collection is a row of editable colour cards, and the collections are stored in `palettes.json` so they are kept in the project and tracked in Git.
+A minimal, single-page site for collecting color palettes. Each collection is a row of editable color cards, and the collections are stored in `palettes.json` so they are kept in the project and tracked in Git.
 
 ## Features
 
-- **Collections:** each collection is a named row of colours. The first one has five colours.
-- **Editable cards:** click a swatch to open the colour picker, or type a hex code (`#E76F51` or the short form `#E75`).
-- **Any number of colours:** add a colour with the `+` card at the end of a row, or remove one with the `×` that appears when you hover over a card.
-- **Create collection:** choose how many colours the new collection starts with and click **+ Create collection**. It starts with random colours.
+- **Collections:** each collection is a named row of colors. The first one has five colors.
+- **Editable cards:** click a swatch to open the color picker, or type a hex code (`#E76F51` or the short form `#E75`).
+- **Any number of colors:** add a color with the `+` card at the end of a row, or remove one with the `×` that appears when you hover over a card.
+- **Create collection:** choose how many colors the new collection starts with and click **+ Create collection**. It starts with random colors.
 - **Rename and delete:** click a collection's name to rename it. Use **Delete** to remove the collection.
 
 ## Running it
@@ -53,5 +53,5 @@ git commit -m "Update palettes"
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole site: markup, styles and script, with no dependencies |
-| `palettes.json` | Your colour collections |
+| `palettes.json` | Your color collections |
 | `README.md` | This file |

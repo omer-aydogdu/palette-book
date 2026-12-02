@@ -140,7 +140,7 @@
       overflow: hidden;
     }
 
-    /* Native colour picker stretched invisibly over the swatch */
+    /* Native color picker stretched invisibly over the swatch */
     .swatch input[type="color"] {
       position: absolute;
       inset: 0;
@@ -229,7 +229,7 @@
     <header>
       <div>
         <h1>Palette Book</h1>
-        <p class="subtitle">My colour collections. Click a swatch or edit its hex code.</p>
+        <p class="subtitle">My color collections. Click a swatch or edit its hex code.</p>
       </div>
       <div class="toolbar">
         <span class="status" id="status">Saved</span>
@@ -246,7 +246,7 @@
       <button id="create" class="primary">+ Create collection</button>
       <label for="new-count">with</label>
       <input id="new-count" type="number" min="1" max="24" value="5">
-      <span>colours</span>
+      <span>colors</span>
     </div>
   </main>
 
@@ -322,7 +322,7 @@
       const row = el('div', { className: 'row' });
       collection.colors.forEach((color, i) => row.append(renderCard(collection, i)));
 
-      const add = el('button', { className: 'add-card', textContent: '+', title: 'Add colour', ariaLabel: 'Add colour' });
+      const add = el('button', { className: 'add-card', textContent: '+', title: 'Add color', ariaLabel: 'Add color' });
       add.addEventListener('click', () => {
         collection.colors.push(randomColor());
         changed();
@@ -338,7 +338,7 @@
 
     function countLabel(collection) {
       const n = collection.colors.length;
-      return `${n} colour${n === 1 ? '' : 's'}`;
+      return `${n} color${n === 1 ? '' : 's'}`;
     }
 
     function renderCard(collection, i) {
@@ -346,7 +346,7 @@
       const swatch = el('div', { className: 'swatch' });
       swatch.style.background = color;
 
-      const picker = el('input', { type: 'color', value: color.toLowerCase(), ariaLabel: 'Pick colour' });
+      const picker = el('input', { type: 'color', value: color.toLowerCase(), ariaLabel: 'Pick color' });
       const hex = el('input', { className: 'hex', value: color, spellcheck: false, ariaLabel: 'Hex code', maxLength: 7 });
 
       picker.addEventListener('input', () => {
@@ -373,7 +373,7 @@
         hex.classList.remove('invalid');
       });
 
-      const remove = el('button', { className: 'remove', textContent: '×', title: 'Remove colour', ariaLabel: 'Remove colour' });
+      const remove = el('button', { className: 'remove', textContent: '×', title: 'Remove color', ariaLabel: 'Remove color' });
       remove.addEventListener('click', () => {
         collection.colors.splice(i, 1);
         changed();
