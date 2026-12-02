@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palette Book</title>
+  <style>
+    :root {
+      --text: #111;
+      --muted: #888;
+      --line: #e6e6e6;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .status.dirty { color: #c2410c; }
+
+    button {
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      transition: border-color .15s, background .15s;
+    }
+
+    button:hover { border-color: #bbb; }
+    button.primary { background: var(--text); color: #fff; border-color: var(--text); }
+    button.primary:hover { background: #333; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+    .collection {
+      padding: 32px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .collection-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .collection-name {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 500;
+      border: none;
+      padding: 4px 0;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .collection-name:hover { box-shadow: 0 1px 0 var(--line); }
+
+    .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+    .ghost {
+      border-color: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+
+    .ghost:hover { border-color: var(--line); color: var(--text); }
+
+    .row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .card {
+      flex: 1 1 0;
+      min-width: 120px;
+      position: relative;
+    }
+
+    .swatch {
+      position: relative;
+      height: 160px;
+      border-radius: var(--radius);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    /* Native colour picker stretched invisibly over the swatch */
+    .swatch input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .hex {
+      width: 100%;
+      margin-top: 10px;
+      font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 8px;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .hex:hover { border-color: var(--line); }
+    .hex:focus { border-color: #bbb; outline: none; }
+    .hex.invalid { border-color: #dc2626; color: #dc2626; }
+
+    .remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, .9);
+      font-size: 15px;
+      line-height: 26px;
+      opacity: 0;
+      transition: opacity .15s;
+      z-index: 1;
+    }
+
+    .card:hover .remove, .remove:focus-visible { opacity: 1; }
+
+    .add-card {
+      flex: 0 0 64px;
+      height: 160px;
+      border: 1px dashed #ccc;
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 24px;
+    }
+
+    .add-card:hover { border-color: #999; color: var(--text); }
+
+    .create {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .create input {
+      width: 64px;
+      font: inherit;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: #c2410c;
+      margin: -32px 0 32px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Palette Book</h1>
+        <p class="subtitle">My colour collections. Click a swatch or edit its hex code.</p>
+      </div>
+      <div class="toolbar">
+        <span class="status" id="status">Saved</span>
+        <button id="revert" title="Discard unsaved changes and reload palettes.json">Revert</button>
+        <button id="save" class="primary">Save to palettes.json</button>
+      </div>
+    </header>
+
+    <p class="notice" id="notice" hidden></p>
+
+    <section id="collections"></section>
+
+    <div class="create">
+      <button id="create" class="primary">+ Create collection</button>
+      <label for="new-count">with</label>
+      <input id="new-count" type="number" min="1" max="24" value="5">
+      <span>colours</span>
+    </div>
+  </main>
+
+  <script>
+    const DRAFT_KEY = 'palette-book:draft';
+    const FALLBACK = {
+      collections: [
+        { name: 'First Collection', colors: ['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51'] }
+      ]
+    };
+
+    let data = { collections: [] };
+    let fileHandle = null; // set after the first save via the File System Access API
+
+    const $ = (id) => document.getElementById(id);
+    const container = $('collections');
+
+    // ---------- helpers ----------
+
+    function normalizeHex(value) {
+      let v = String(value).trim().replace(/^#/, '');
+      if (/^[0-9a-f]{3}$/i.test(v)) v = v.split('').map((c) => c + c).join('');
+      return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toUpperCase() : null;
+    }
+
+    function randomColor() {
+      return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0').toUpperCase();
+    }
+
+    function el(tag, props = {}, children = []) {
+      const node = Object.assign(document.createElement(tag), props);
+      children.forEach((c) => node.append(c));
+      return node;
+    }
+
+    function setDirty(dirty) {
+      const status = $('status');
+      status.textContent = dirty ? 'Unsaved changes' : 'Saved';
+      status.classList.toggle('dirty', dirty);
+      if (dirty) localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      else localStorage.removeItem(DRAFT_KEY);
+    }
+
+    function changed() {
+      setDirty(true);
+    }
+
+    // ---------- rendering ----------
+
+    function render() {
+      container.replaceChildren(...data.collections.map(renderCollection));
+    }
+
+    function renderCollection(collection, ci) {
+      const name = el('input', {
+        className: 'collection-name',
+        value: collection.name,
+        placeholder: 'Untitled collection',
+        ariaLabel: 'Collection name'
+      });
+      name.addEventListener('input', () => { collection.name = name.value; changed(); });
+
+      const count = el('span', { className: 'count', textContent: countLabel(collection) });
+
+      const del = el('button', { className: 'ghost', textContent: 'Delete' });
+      del.addEventListener('click', () => {
+        if (!confirm(`Delete "${collection.name || 'Untitled collection'}"?`)) return;
+        data.collections.splice(ci, 1);
+        changed();
+        render();
+      });
+
+      const row = el('div', { className: 'row' });
+      collection.colors.forEach((color, i) => row.append(renderCard(collection, i)));
+
+      const add = el('button', { className: 'add-card', textContent: '+', title: 'Add colour', ariaLabel: 'Add colour' });
+      add.addEventListener('click', () => {
+        collection.colors.push(randomColor());
+        changed();
+        render();
+      });
+      row.append(add);
+
+      return el('article', { className: 'collection' }, [
+        el('div', { className: 'collection-head' }, [name, count, del]),
+        row
+      ]);
+    }
+
+    function countLabel(collection) {
+      const n = collection.colors.length;
+      return `${n} colour${n === 1 ? '' : 's'}`;
+    }
+
+    function renderCard(collection, i) {
+      const color = collection.colors[i];
+      const swatch = el('div', { className: 'swatch' });
+      swatch.style.background = color;
+
+      const picker = el('input', { type: 'color', value: color.toLowerCase(), ariaLabel: 'Pick colour' });
+      const hex = el('input', { className: 'hex', value: color, spellcheck: false, ariaLabel: 'Hex code', maxLength: 7 });
+
+      picker.addEventListener('input', () => {
+        const v = picker.value.toUpperCase();
+        collection.colors[i] = v;
+        swatch.style.background = v;
+        hex.value = v;
+        hex.classList.remove('invalid');
+        changed();
+      });
+
+      hex.addEventListener('input', () => {
+        const v = normalizeHex(hex.value);
+        hex.classList.toggle('invalid', !v);
+        if (!v) return;
+        collection.colors[i] = v;
+        swatch.style.background = v;
+        picker.value = v.toLowerCase();
+        changed();
+      });
+
+      hex.addEventListener('blur', () => {
+        hex.value = collection.colors[i];
+        hex.classList.remove('invalid');
+      });
+
+      const remove = el('button', { className: 'remove', textContent: '×', title: 'Remove colour', ariaLabel: 'Remove colour' });
+      remove.addEventListener('click', () => {
+        collection.colors.splice(i, 1);
+        changed();
+        render();
+      });
+
+      swatch.append(picker);
+      return el('div', { className: 'card' }, [remove, swatch, hex]);
+    }
+
+    // ---------- loading & saving ----------
+
+    async function loadFromFile() {
+      const res = await fetch('palettes.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.statusText);
+      return res.json();
+    }
+
+    function showNotice(text) {
+      const n = $('notice');
+      n.textContent = text;
+      n.hidden = !text;
+    }
+
+    async function init() {
+      const draft = localStorage.getItem(DRAFT_KEY);
+      if (draft) {
+        data = JSON.parse(draft);
+        setDirty(true);
+      } else {
+        try {
+          data = await loadFromFile();
+        } catch {
+          data = structuredClone(FALLBACK);
+          showNotice('Could not read palettes.json. Open this page through a local server (see README) to load your saved collections.');
+        }
+      }
+      render();
+    }
+
+    async function save() {
+      const json = JSON.stringify(data, null, 2) + '\n';
+
+      if ('showSaveFilePicker' in window) {
+        try {
+          if (!fileHandle) {
+            fileHandle = await window.showSaveFilePicker({
+              suggestedName: 'palettes.json',
+              types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+            });
+          }
+          const writable = await fileHandle.createWritable();
+          await writable.write(json);
+          await writable.close();
+          setDirty(false);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return; // user cancelled the dialog
+          console.warn('File System Access API failed, downloading instead.', err);
+        }
+      }
+
+      // Fallback: download the file so it can replace the one in the project folder
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      el('a', { href: url, download: 'palettes.json' }).click();
+      URL.revokeObjectURL(url);
+      setDirty(false);
+    }
+
+    async function revert() {
+      if (!confirm('Discard unsaved changes and reload palettes.json?')) return;
+      localStorage.removeItem(DRAFT_KEY);
+      try {
+        data = await loadFromFile();
+        showNotice('');
+      } catch {
+        data = structuredClone(FALLBACK);
+      }
+      setDirty(false);
+      render();
+    }
+
+    $('create').addEventListener('click', () => {
+      const n = Math.max(1, Math.min(24, parseInt($('new-count').value, 10) || 5));
+      data.collections.push({
+        name: `Collection ${data.collections.length + 1}`,
+        colors: Array.from({ length: n }, randomColor)
+      });
+      changed();
+      render();
+      container.lastElementChild.querySelector('.collection-name').select();
+    });
+
+    $('save').addEventListener('click', save);
+    $('revert').addEventListener('click', revert);
+
+    init();
+  </script>
+</body>
+</html>
