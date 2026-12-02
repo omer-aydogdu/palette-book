@@ -15,7 +15,7 @@ A minimal, single-page site for collecting colour palettes. Each collection is a
 The page loads `palettes.json` with `fetch`, and browsers block that when a page is opened straight from disk (`file://`). Serve the folder locally instead:
 
 ```sh
-cd ~/Projects/pallete-book
+cd ~/Projects/palette-book
 python3 -m http.server 8000
 ```
 
