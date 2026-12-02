@@ -1,4 +1,4 @@
-# Palette Book
+# TKNS
 
 A minimal, single-page site for collecting color palettes. Each collection is a row of editable color cards, and the collections are stored in `palettes.json` so they are kept in the project and tracked in Git.
 
