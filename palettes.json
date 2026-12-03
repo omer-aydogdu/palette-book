@@ -3,6 +3,10 @@
     {
       "name": "First Collection",
       "colors": ["#264653", "#2A9D8F", "#E9C46A", "#F4A261", "#E76F51"]
+    },
+    {
+      "name": "Dark Palette",
+      "colors": ["#0D1B2A", "#1B263B", "#2B2D42", "#3D2C3E", "#1A1A1D"]
     }
   ],
   "typography": [
