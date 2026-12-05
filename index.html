@@ -411,9 +411,126 @@
       color: #c2410c;
       margin: 24px 0 0;
     }
+
+    /* ---------- loader ---------- */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background: #3a3a3a;
+      transition: opacity .4s ease;
+    }
+
+    .loader.done { opacity: 0; pointer-events: none; }
+
+    /* The logo SVG is black; this turns it white */
+    .loader-logo { display: block; width: 200px; height: auto; filter: brightness(0) invert(1); }
+
+    /* Bar plus the percentage under it; the number's center follows the bar's end */
+    .loader-track { position: relative; width: 200px; padding-bottom: 30px; }
+
+    .loader-count {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+      transition: left .2s linear;
+    }
+
+    .loader-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .25);
+      overflow: hidden;
+    }
+
+    .loader-bar span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: #fff;
+      transition: width .2s linear;
+    }
+
+    .loader-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
+  <div class="loader" id="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <img class="loader-logo" src="images/tkns-logo.svg" alt="TKNS" width="200" height="70">
+    <div class="loader-track">
+      <div class="loader-bar"><span id="loader-fill"></span></div>
+      <span class="loader-count" id="loader-count" aria-hidden="true">0</span>
+    </div>
+  </div>
+  <script>
+    // Loader: random background color every 0.1s, bar fills while the page loads, then fades out.
+    (() => {
+      const loader = document.getElementById('loader');
+      const fill = document.getElementById('loader-fill');
+      const count = document.getElementById('loader-count');
+      const MIN_TIME = 1500; // keep the intro on screen at least this long (ms)
+      const start = performance.now();
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Saturated, mid-dark colors so the white logo and bar stay readable
+      const randomColor = () =>
+        `hsl(${Math.floor(Math.random() * 360)} ${60 + Math.random() * 30}% ${32 + Math.random() * 18}%)`;
+      loader.style.background = randomColor();
+      const colorTimer = reduceMotion ? null : setInterval(() => { loader.style.background = randomColor(); }, 100);
+
+      let progress = 0;
+      const setProgress = (p) => {
+        progress = p;
+        fill.style.width = p + '%';
+        count.style.left = p + '%';
+        count.textContent = Math.round(p);
+        loader.setAttribute('aria-valuenow', Math.round(p));
+      };
+
+      // Creep towards 90% until the page reports it is ready
+      const creep = setInterval(() => {
+        const elapsed = performance.now() - start;
+        setProgress(Math.max(progress, Math.min(90, (elapsed / MIN_TIME) * 90)));
+      }, 50);
+
+      const pageLoaded = new Promise((resolve) => {
+        if (document.readyState === 'complete') resolve();
+        else addEventListener('load', resolve, { once: true });
+      });
+      let markReady;
+      const dataReady = new Promise((resolve) => { markReady = resolve; });
+      const minTime = new Promise((resolve) => setTimeout(resolve, MIN_TIME));
+
+      // Called by the page script once palettes.json has loaded and rendered
+      window.loaderReady = () => markReady();
+
+      Promise.all([pageLoaded, dataReady, minTime, document.fonts.ready]).then(() => {
+        clearInterval(creep);
+        setProgress(100);
+        setTimeout(() => {
+          loader.classList.add('done');
+          loader.addEventListener('transitionend', () => {
+            clearInterval(colorTimer);
+            loader.remove();
+          }, { once: true });
+        }, 300);
+      });
+    })();
+  </script>
+
   <main>
     <header>
       <div>
@@ -884,7 +1001,7 @@
     $('save').addEventListener('click', save);
     $('revert').addEventListener('click', revert);
 
-    init();
+    init().finally(() => window.loaderReady && window.loaderReady());
   </script>
 </body>
 </html>
