@@ -17,7 +17,7 @@ A minimal, single-page site for collecting color palettes and font pairings. It 
 - **Font pairs:** each pair shows a sample header and paragraph in its two fonts.
 - **Names:** click a pair's name to rename it. New pairs are named Font Pair 01, Font Pair 02 and so on.
 - **Change fonts:** use the **Header** and **Body copy** dropdowns to the right of the sample. The list has system fonts and a set of free Google Fonts, grouped into sans-serif, serif and monospace.
-- **Add and delete:** **+ Add font pair** adds a new pair below the others, and **Delete pair** removes one.
+- **Add and delete:** **+ Add font pair** adds a new pair below the others, and its **Delete** button removes one.
 
 Google Fonts are loaded from `fonts.googleapis.com` the first time a pair uses them, so they need an internet connection. System fonts work offline.
 

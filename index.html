@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TKNS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
   <style>
     :root {
       --text: #111;
@@ -25,7 +26,7 @@
       margin: 0;
       background: #fff;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-family: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -126,8 +127,6 @@
     }
 
     .pair-controls select:hover { border-color: #bbb; }
-    .pair-controls .ghost { align-self: flex-start; padding-left: 0; }
-    .pair-controls .ghost:hover { border-color: transparent; }
 
     .add-pair { padding-top: 32px; }
     #pairs:empty + .add-pair { border-top: none; }
@@ -154,6 +153,8 @@
       font-weight: 600;
       letter-spacing: -0.02em;
     }
+
+    h1 .logo { display: block; height: 40px; width: auto; }
 
     .subtitle {
       margin: 6px 0 0;
@@ -189,8 +190,6 @@
     }
 
     button:hover { border-color: #bbb; }
-    button.primary { background: var(--text); color: #fff; border-color: var(--text); }
-    button.primary:hover { background: #333; }
     button:focus-visible, input:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 
     .collection {
@@ -218,16 +217,89 @@
     }
 
     .collection-name:hover { box-shadow: 0 1px 0 var(--line); }
+    /* While editing: an underline instead of the focus rectangle */
+    .collection-name:focus,
+    .collection-name:focus-visible { outline: none; box-shadow: 0 2px 0 var(--text); }
+
+    /* Collection name: sized to its text, edit icon after it, Save button while editing */
+    .name-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      margin-right: auto;
+    }
+
+    .name-box {
+      display: inline-grid;
+      min-width: 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .name-box::after {
+      content: attr(data-value) " ";
+      grid-area: 1 / 1;
+      visibility: hidden;
+      white-space: pre;
+      overflow: hidden;
+      padding: 4px 0;
+    }
+
+    .name-box .collection-name { grid-area: 1 / 1; width: 100%; }
+
+    .name-edit {
+      display: inline-flex;
+      padding: 4px;
+      border-color: transparent;
+      background: transparent;
+      border-radius: 6px;
+    }
+
+    .name-edit:hover { border-color: transparent; background: #f2f2f2; }
+    .name-edit img { display: block; }
+    .name-field .name-save,
+    .name-field.editing .name-edit { display: none; }
+    .name-field.editing .name-save { display: inline-flex; }
 
     .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
-    .ghost {
-      border-color: transparent;
+    /* Text buttons follow the Figma "Delete button" component: white pill, grey outline and text */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border: 1px solid #aaa;
+      border-radius: 46px;
+      background: #fff;
       color: var(--muted);
-      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: normal;
+      white-space: nowrap;
+      transition: border-color .15s, background .15s, color .15s;
     }
 
-    .ghost:hover { border-color: var(--line); color: var(--text); }
+    .btn:hover { border-color: #888; background: #f5f5f5; color: #555; }
+    .btn:active { border-color: #777; background: #e8e8e8; color: #444; }
+
+    /* Save buttons: dark grey fill */
+    .btn.primary { background: #3a3a3a; border-color: #3a3a3a; color: #fff; }
+    .btn.primary:hover { background: #2b2b2b; border-color: #2b2b2b; }
+    .btn.primary:active { background: #1c1c1c; border-color: #1c1c1c; }
+
+    /* Delete: Default, Hover and Pressed states from Figma */
+    .delete-button:hover { background: #fd0808; border-color: #fd0808; color: #fff; }
+    .delete-button:active { background: #c70000; border-color: #c70000; color: #fff; }
+    .delete-button img { display: block; flex-shrink: 0; }
+    .delete-button .icon-hover,
+    .delete-button:hover .icon-default,
+    .delete-button:active .icon-default { display: none; }
+    .delete-button:hover .icon-hover,
+    .delete-button:active .icon-hover { display: block; }
+    .pair-controls .delete-button { align-self: flex-start; }
 
     .row {
       display: flex;
@@ -345,13 +417,13 @@
   <main>
     <header>
       <div>
-        <h1>TKNS</h1>
+        <h1><img class="logo" src="images/tkns-logo.svg" alt="TKNS" width="115" height="40"></h1>
         <p class="subtitle">My favorite colors and typography.</p>
       </div>
       <div class="toolbar">
         <span class="status" id="status">Saved</span>
-        <button id="revert" title="Discard unsaved changes and reload palettes.json">Revert</button>
-        <button id="save" class="primary">Save to palettes.json</button>
+        <button id="revert" class="btn" title="Discard unsaved changes and reload palettes.json">Revert</button>
+        <button id="save" class="btn primary">Save to palettes.json</button>
       </div>
     </header>
 
@@ -366,7 +438,7 @@
       <section id="collections"></section>
 
       <div class="create">
-        <button id="create" class="primary">+ Create collection</button>
+        <button id="create" class="btn">+ Create collection</button>
         <label for="new-count">with</label>
         <input id="new-count" type="number" min="1" max="24" value="5">
         <span>colors</span>
@@ -376,7 +448,7 @@
     <div id="panel-typography" role="tabpanel" aria-labelledby="tab-typography" hidden>
       <section id="pairs"></section>
       <div class="add-pair">
-        <button id="add-pair" class="primary">+ Add font pair</button>
+        <button id="add-pair" class="btn">+ Add font pair</button>
       </div>
     </div>
   </main>
@@ -450,6 +522,14 @@
       const node = Object.assign(document.createElement(tag), props);
       children.forEach((c) => node.append(c));
       return node;
+    }
+
+    function deleteButton(label) {
+      return el('button', { className: 'btn delete-button', title: label, ariaLabel: label }, [
+        el('img', { className: 'icon-default', src: 'images/TrashOutline-default.svg', width: 24, height: 24, alt: '' }),
+        el('img', { className: 'icon-hover', src: 'images/TrashOutline-white.svg', width: 24, height: 24, alt: '' }),
+        'Delete'
+      ]);
     }
 
     function setDirty(dirty) {
@@ -536,7 +616,7 @@
       const bodySelect = fontSelect(pair.body);
       bodySelect.addEventListener('change', () => { pair.body = bodySelect.value; apply(); changed(); });
 
-      const del = el('button', { className: 'ghost', textContent: 'Delete pair' });
+      const del = deleteButton('Delete font pair');
       del.addEventListener('click', () => {
         if (!confirm(`Delete "${pair.name || 'Untitled font pair'}"?`)) return;
         data.typography.splice(pi, 1);
@@ -545,7 +625,7 @@
       });
 
       return el('article', { className: 'type-pair' }, [
-        el('div', {}, [el('div', { className: 'pair-head' }, [name, label]), heading, body]),
+        el('div', {}, [el('div', { className: 'pair-head' }, [nameField(name), label]), heading, body]),
         el('div', { className: 'pair-controls' }, [
           el('label', {}, ['Header', headingSelect]),
           el('label', {}, ['Body copy', bodySelect]),
@@ -572,7 +652,7 @@
 
       const count = el('span', { className: 'count', textContent: countLabel(collection) });
 
-      const del = el('button', { className: 'ghost', textContent: 'Delete' });
+      const del = deleteButton('Delete collection');
       del.addEventListener('click', () => {
         if (!confirm(`Delete "${collection.name || 'Untitled collection'}"?`)) return;
         data.collections.splice(ci, 1);
@@ -592,9 +672,41 @@
       row.append(add);
 
       return el('article', { className: 'collection' }, [
-        el('div', { className: 'collection-head' }, [name, count, del]),
+        el('div', { className: 'collection-head' }, [nameField(name), count, del]),
         row
       ]);
+    }
+
+    // Wraps a collection or font pair name input with the edit icon and a Save button shown while editing
+    function nameField(input) {
+      input.size = 1; // drop the input's default ~20-character width so it fits its text
+      const box = el('span', { className: 'name-box' }, [input]);
+      const fit = () => { box.dataset.value = input.value || input.placeholder; };
+      fit();
+      input.addEventListener('input', fit);
+
+      const edit = el('button', { className: 'name-edit', title: 'Rename', ariaLabel: 'Rename' }, [
+        el('img', { src: 'images/edit-icon.svg', width: 24, height: 24, alt: '' })
+      ]);
+      const save = el('button', { className: 'btn primary name-save', textContent: 'Save' });
+      const field = el('div', { className: 'name-field' }, [box, edit, save]);
+
+      let before = input.value;
+      input.addEventListener('focus', () => { before = input.value; field.classList.add('editing'); });
+      input.addEventListener('blur', () => field.classList.remove('editing'));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && input.value !== before) {
+          input.value = before;
+          input.dispatchEvent(new Event('input'));
+        }
+        if (e.key === 'Enter' || e.key === 'Escape') input.blur();
+      });
+
+      edit.addEventListener('click', () => input.select());
+      // Keep focus in the input when pressing Save, so the button doesn't vanish mid-click
+      save.addEventListener('pointerdown', (e) => e.preventDefault());
+      save.addEventListener('click', () => input.blur());
+      return field;
     }
 
     function countLabel(collection) {
